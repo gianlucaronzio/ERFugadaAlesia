@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUGA DA ALESIA — Escape Room Latina</title>
+<meta name="description" content="Escape room didattica sui verbi latini: 50 domande, 10 scene drammatiche ambientate nella Guerra Gallica. Salva Cesare dall'attentato!">
+<meta name="author" content="Escape Room Latina">
+<meta name="keywords" content="latino, verbi latini, escape room, didattica, liceo classico, Cesare, Alesia">
+
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="FUGA DA ALESIA — Escape Room Latina">
+<meta property="og:description" content="50 domande sui verbi latini per salvare Giulio Cesare. 10 scene drammatiche nella Gallia del 52 a.C.">
+<meta property="og:locale" content="it_IT">
+
+<!-- Favicon inline (Roman shield emoji rendered as SVG) -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a84c;--dg:#8b6914;--blood:#8b1a1a;--db:#5a0f0f;--stone:#0f0d0b;--pg:#f0e6c8;--ember:#ff6b2b;--sil:#c0b090}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--stone);color:var(--pg);font-family:'IM Fell English',serif;min-height:100vh;overflow-x:hidden}
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.pt{position:absolute;border-radius:50%;background:var(--ember);animation:fup linear infinite;opacity:0}
+@keyframes fup{0%{transform:translateY(100vh) translateX(0);opacity:.9}40%{opacity:.5;transform:translateY(55vh) translateX(12px)}100%{transform:translateY(-20px) translateX(-8px);opacity:0}}
+.screen{display:none;position:relative;z-index:1;min-height:100vh;padding:18px}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+/* Canvas scene */
+.scene-wrap{width:100%;max-width:900px;position:relative;border-radius:4px;overflow:hidden;border:2px solid var(--dg);box-shadow:0 0 60px rgba(139,26,26,.5),0 0 100px rgba(0,0,0,.8);margin-bottom:24px}
+canvas.sc{width:100%;height:auto;display:block}
+.scene-wrap .badge{position:absolute;top:12px;right:14px;font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:3px;color:rgba(201,168,76,.7);background:rgba(0,0,0,.55);padding:3px 9px;border:1px solid rgba(201,168,76,.22);border-radius:2px}
+.scene-wrap .lband{position:absolute;bottom:0;left:0;right:0;padding:36px 22px 15px;background:linear-gradient(transparent,rgba(0,0,0,.94) 55%);pointer-events:none}
+.scene-wrap .ltitle{font-family:'Cinzel',serif;font-size:1.15rem;font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:4px;text-shadow:0 2px 8px #000}
+.scene-wrap .ldesc{font-size:.87rem;font-style:italic;color:rgba(240,230,200,.85);line-height:1.5;text-shadow:0 1px 4px #000}
+/* intro */
+#intro-screen{background:radial-gradient(ellipse at 50% 0%,rgba(139,26,26,.45) 0%,transparent 55%),linear-gradient(180deg,#090604,#111009 50%,#080604)}
+.gtitle{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:900;color:var(--gold);text-align:center;letter-spacing:4px;margin-bottom:7px;text-shadow:0 0 35px rgba(201,168,76,.5),2px 2px 0 var(--db);animation:pg 3s ease-in-out infinite}
+@keyframes pg{0%,100%{text-shadow:0 0 28px rgba(201,168,76,.4),2px 2px 0 var(--db)}50%{text-shadow:0 0 65px rgba(201,168,76,.9),2px 2px 0 var(--db)}}
+.gsub{font-family:'Cinzel',serif;font-size:clamp(.8rem,2vw,1.1rem);color:var(--sil);text-align:center;letter-spacing:6px;text-transform:uppercase;margin-bottom:24px}
+.ibox{max-width:680px;font-size:1.03rem;line-height:1.9;color:var(--pg);text-align:center;margin-bottom:24px;padding:22px 28px;background:rgba(0,0,0,.45);border:1px solid rgba(201,168,76,.3);border-radius:4px;position:relative}
+.ibox::before,.ibox::after{content:'✦';position:absolute;top:-12px;font-size:1.3rem;color:var(--gold);background:var(--stone);padding:0 8px}
+.ibox::before{left:20px}.ibox::after{right:20px}
+.lrow{display:flex;align-items:center;gap:11px;font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);margin-bottom:22px}
+.li{font-size:1.65rem;animation:hb 1.6s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+.li.dead{filter:grayscale(1);opacity:.25;animation:none}
+.btn{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--stone);background:linear-gradient(135deg,var(--gold),#e8c96a 50%,var(--dg));border:none;border-radius:3px;padding:15px 42px;cursor:pointer;transition:all .3s;box-shadow:0 4px 20px rgba(201,168,76,.4),inset 0 1px 0 rgba(255,255,255,.3);position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);transition:transform .5s}
+.btn:hover::before{transform:translateX(100%)}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,168,76,.6)}.btn:active{transform:translateY(0)}
+.rb{font-family:'Cinzel',serif;font-size:.73rem;color:rgba(201,168,76,.3);letter-spacing:4px;text-align:center;margin:5px 0}
+/* game */
+#game-screen{padding:12px;background:var(--stone)}
+.ghdr{width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;margin-bottom:11px;padding:9px 16px;background:rgba(0,0,0,.55);border:1px solid rgba(201,168,76,.3);border-radius:4px}
+.hs{display:flex;align-items:center;gap:8px}
+.hl{font-family:'Cinzel',serif;font-size:.7rem;color:var(--sil);letter-spacing:2px;text-transform:uppercase}
+.hv{font-family:'Cinzel',serif;font-size:.94rem;color:var(--gold);font-weight:600}
+.pb{width:108px;height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;border:1px solid rgba(201,168,76,.22)}
+.pf{height:100%;background:linear-gradient(90deg,var(--blood),var(--gold));border-radius:4px;transition:width .5s}
+.gcont{width:100%;max-width:900px;display:flex;flex-direction:column;gap:11px}
+/* game scene canvas */
+.gscene{position:relative;border-radius:4px;overflow:hidden;border:2px solid rgba(201,168,76,.35);box-shadow:0 0 40px rgba(0,0,0,.9)}
+.gscene canvas{width:100%;height:auto;display:block}
+.gscene .sov{position:absolute;bottom:0;left:0;right:0;padding:28px 18px 13px;background:linear-gradient(transparent,rgba(0,0,0,.93) 50%);pointer-events:none}
+.stitle{font-family:'Cinzel',serif;font-size:1.05rem;font-weight:700;color:var(--gold);margin-bottom:3px}
+.sdesc{font-size:.85rem;color:rgba(240,230,200,.86);line-height:1.5;font-style:italic}
+/* question */
+.qp{background:rgba(0,0,0,.5);border:1px solid rgba(201,168,76,.24);border-radius:4px;padding:16px}
+.ql{font-family:'Cinzel',serif;font-size:.66rem;color:var(--blood);letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.qn{font-family:'Cinzel',serif;font-size:.74rem;color:var(--sil);margin-bottom:7px}
+.qt{font-size:1.05rem;line-height:1.65;color:var(--pg);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(201,168,76,.18)}
+.lh{font-style:italic;color:var(--gold);font-size:1.08rem;font-weight:bold}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab{font-family:'IM Fell English',serif;font-size:.9rem;padding:11px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.2);border-radius:3px;color:var(--pg);cursor:pointer;text-align:left;transition:all .2s}
+.ab:hover{background:rgba(201,168,76,.1);border-color:var(--gold);color:var(--gold);transform:translateX(3px)}
+.ab.ok{background:rgba(50,150,50,.32)!important;border-color:#4caf50!important;color:#90ee90!important;animation:cf .5s}
+.ab.ko{background:rgba(139,26,26,.42)!important;border-color:var(--blood)!important;color:#ff8080!important;animation:ws .4s}
+@keyframes cf{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes ws{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* feedback */
+.fbov{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;background:rgba(0,0,0,.88);backdrop-filter:blur(4px)}
+.fbov.show{display:flex}
+.fbb{max-width:500px;width:90%;padding:32px;text-align:center;border-radius:6px;animation:pi .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pi{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.fbb.ok{background:linear-gradient(135deg,#0a1f0a,#1a3a1a);border:2px solid #4caf50;box-shadow:0 0 45px rgba(76,175,80,.3)}
+.fbb.ko{background:linear-gradient(135deg,#1f0a0a,#3a1a1a);border:2px solid var(--blood);box-shadow:0 0 45px rgba(139,26,26,.45)}
+.fbi{font-size:2.8rem;margin-bottom:12px}
+.fbt{font-family:'Cinzel',serif;font-size:1.35rem;font-weight:700;margin-bottom:9px}
+.fbx{font-size:.95rem;line-height:1.7;margin-bottom:15px}
+.fbe{font-style:italic;font-size:.85rem;color:var(--sil);padding:8px 12px;background:rgba(0,0,0,.35);border-radius:3px;margin-bottom:15px;text-align:left}
+/* end */
+#victory-screen{background:radial-gradient(ellipse at 50% 30%,rgba(201,168,76,.2),transparent 60%),linear-gradient(180deg,#090804,#141208)}
+#defeat-screen{background:radial-gradient(ellipse at 50% 30%,rgba(139,26,26,.35),transparent 60%),linear-gradient(180deg,#0d0606,#180a0a)}
+.et{font-family:'Cinzel Decorative',serif;font-size:clamp(2rem,5vw,3.3rem);font-weight:900;text-align:center;margin-bottom:12px}
+.vt{color:var(--gold);text-shadow:0 0 40px rgba(201,168,76,.6)}
+.dt{color:var(--blood);text-shadow:0 0 40px rgba(139,26,26,.6)}
+.sd{font-family:'Cinzel',serif;font-size:1.9rem;color:var(--gold);margin:15px 0;text-align:center}
+.div{width:190px;height:2px;background:linear-gradient(90deg,transparent,var(--dg),transparent);margin:12px auto}
+.orn{text-align:center;color:var(--dg);font-size:1.3rem;letter-spacing:10px;margin:7px 0}
+@media(max-width:600px){.ag{grid-template-columns:1fr}.ghdr{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<!-- FEEDBACK -->
+<div class="fbov" id="fbov">
+  <div class="fbb" id="fbb">
+    <div class="fbi" id="fbi"></div>
+    <div class="fbt" id="fbt"></div>
+    <div class="fbx" id="fbx"></div>
+    <div class="fbe" id="fbe"></div>
+    <button class="btn" id="fbtn" onclick="next()">AVANZA →</button>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div id="intro-screen" class="screen active">
+  <div class="rb">· · · ANNO XLII A.C. · · ·</div>
+  <div class="scene-wrap" style="margin-bottom:24px">
+    <canvas class="sc" id="c-intro" width="900" height="340"></canvas>
+    <div class="badge">GALLIA · XLII A.C.</div>
+    <div class="lband">
+      <div class="ltitle">⚔ LA MISSIONE INIZIA ⚔</div>
+      <div class="ldesc">Il destino di Roma è nelle tue mani, soldato della X Legio Equestris.</div>
+    </div>
+  </div>
+  <div class="gtitle">FUGA DA ALESIA</div>
+  <div class="gsub">ANNO XLII A.C. — GALLIA COMATA</div>
+  <div class="ibox">
+    <strong>Soldato della X Legio Equestris</strong>, sei l'unico superstite.<br><br>
+    Vercingetorige ha orchestrato un tradimento: un assassino si infiltrerà nel campo di Cesare all'alba. Solo tu conosci il piano. Devi attraversare foreste nemiche, guadare fiumi impetuosi, sfuggire agli agguati e raggiungere il tuo comandante prima che sia troppo tardi.<br><br>
+    <em>Il tuo Latino è la tua arma più potente. Usa i verbi con precisione — o morirai nelle terre dei Galli.</em>
+  </div>
+  <div class="lrow">
+    <span class="hl">VITE:</span>
+    <span class="li">🛡️</span><span class="li">🛡️</span>
+    <span style="font-family:'Cinzel',serif;font-size:.78rem;color:var(--sil);margin-left:7px">Solo due vite — usa la testa!</span>
+  </div>
+  <button class="btn" onclick="startGame()">⚔ INIZIA LA MISSIONE ⚔</button>
+  <div class="rb" style="margin-top:16px">· · · AVE CAESAR · · ·</div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen">
+  <div class="ghdr">
+    <div class="hs"><span class="hl">MISSIONE</span><div class="pb"><div class="pf" id="pf" style="width:0%"></div></div><span class="hv" id="qc">1/50</span></div>
+    <div class="hs"><span class="hl">VITE:</span><span id="l1" class="li">🛡️</span><span id="l2" class="li">🛡️</span></div>
+    <div class="hs"><span class="hl">PUNTI:</span><span class="hv" id="sc">0</span></div>
+  </div>
+  <div class="gcont">
+    <div class="gscene">
+      <canvas id="c-game" width="900" height="260"></canvas>
+      <div class="sov"><div class="stitle" id="st">…</div><div class="sdesc" id="sd">…</div></div>
+    </div>
+    <div class="qp">
+      <div class="ql">⚔ SFIDA LATINA — SUPERA L'OSTACOLO</div>
+      <div class="qn" id="qn">Domanda 1 di 50</div>
+      <div class="qt" id="qt">…</div>
+      <div class="ag" id="ag"></div>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY -->
+<div id="victory-screen" class="screen">
+  <div class="scene-wrap" style="max-width:750px">
+    <canvas class="sc" id="c-win" width="750" height="240"></canvas>
+    <div class="lband"><div class="ltitle" style="color:#ffd700;font-size:1.4rem;text-align:center">✦ ROMA ETERNA ✦</div></div>
+  </div>
+  <div class="et vt">VICTORIA!</div>
+  <div class="div"></div><div class="orn">⚔ ☆ ⚔</div>
+  <div class="ibox" style="max-width:580px">
+    Hai attraversato la Gallia, sconfitto i guerrieri di Vercingetorige e consegnato il messaggio a Giulio Cesare. L'attentato è sventato. Roma ti renderà onore!<br><br>
+    <em>«Veni, vidi, vici.» — Cesare ti stringe la mano. Sei un eroe della X Legio.</em>
+  </div>
+  <div class="sd">⭐ <span id="fs">0</span> PUNTI ⭐</div>
+  <div style="font-family:'Cinzel',serif;color:var(--sil);margin-bottom:17px;font-size:.85rem" id="fst"></div>
+  <button class="btn" onclick="restartGame()">🔄 NUOVA MISSIONE</button>
+</div>
+
+<!-- DEFEAT -->
+<div id="defeat-screen" class="screen">
+  <div class="scene-wrap" style="max-width:750px">
+    <canvas class="sc" id="c-lose" width="750" height="240"></canvas>
+    <div class="lband"><div class="ltitle" style="color:#8b1a1a;font-size:1.4rem;text-align:center">☠ CADUTO IN GALLIA ☠</div></div>
+  </div>
+  <div class="et dt">MORITURI TE SALUTANT</div>
+  <div class="div"></div><div class="orn" style="color:var(--blood)">☠ ✝ ☠</div>
+  <div class="ibox" style="max-width:580px">
+    Sei caduto nelle terre dei Galli. Il tuo messaggio non raggiungerà mai Cesare. L'assassino compirà il suo piano...<br><br>
+    <em>Ma un vero soldato sa rialzarsi. Studia i verbi latini e ritorna più forte!</em>
+  </div>
+  <div class="sd" style="color:var(--blood)">💀 <span id="ds">0</span> PUNTI</div>
+  <div style="font-family:'Cinzel',serif;color:var(--sil);margin-bottom:17px;font-size:.85rem" id="dst"></div>
+  <button class="btn" onclick="restartGame()">⚔ RITORNA IN BATTAGLIA</button>
+</div>
+
+<script>
+/* ═══════════════ PARTICLES ═══════════════ */
+(()=>{const c=document.getElementById('particles');for(let i=0;i<28;i++){const p=document.createElement('div');p.className='pt';const s=1+Math.random()*2.5;p.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${5+Math.random()*9}s;animation-delay:${Math.random()*9}s`;c.appendChild(p)}})();
+
+/* ═══════════════ CANVAS PAINTERS ═══════════════ */
+// Shared helpers
+function stars(x,w,h,n=80){for(let i=0;i<n;i++){x.beginPath();x.arc(Math.random()*w,Math.random()*h*.55,Math.random()*1.2+.2,0,Math.PI*2);x.fillStyle=`rgba(255,255,255,${.2+Math.random()*.7})`;x.fill()}}
+function moon(x,cx,cy,r=28){const g=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);g.addColorStop(0,'#fffde0');g.addColorStop(.6,'#f0d880');g.addColorStop(1,'rgba(240,210,80,0)');x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=g;x.fill();x.shadowColor='#ffd700';x.shadowBlur=35;x.fill();x.shadowBlur=0}
+function hill(x,pts,col){x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;x.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}x.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);x.closePath();x.fillStyle=col;x.fill()}
+function flame(x,cx,cy,w,h,alpha=1){const g=x.createRadialGradient(cx,cy+h*.2,h*.05,cx,cy-h*.4,h*.9);g.addColorStop(0,`rgba(255,240,100,${alpha})`);g.addColorStop(.3,`rgba(255,140,0,${alpha*.9})`);g.addColorStop(.7,`rgba(200,40,0,${alpha*.6})`);g.addColorStop(1,'rgba(80,0,0,0)');x.beginPath();x.ellipse(cx,cy,w*.7,h,0,0,Math.PI*2);x.fillStyle=g;x.fill()}
+function ground(x,y1,y2,W,H,c1,c2){const g=x.createLinearGradient(0,y1,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,y1,W,H)}
+function torch(x,tx,ty){flame(x,tx,ty,8,28,.9);x.beginPath();x.rect(tx-2,ty,4,20);x.fillStyle='#5a3010';x.fill()}
+function soldier(x,sx,sy,s=1,color='#c9a84c'){
+  x.save();x.translate(sx,sy);x.scale(s,s);
+  // body
+  const bg=x.createLinearGradient(0,0,0,50);bg.addColorStop(0,'#7a5a25');bg.addColorStop(1,'#5a3a10');
+  x.fillStyle=bg;x.beginPath();x.ellipse(0,25,10,26,0,0,Math.PI*2);x.fill();
+  // armor highlight
+  x.fillStyle='rgba(201,168,76,.25)';x.beginPath();x.ellipse(-3,18,4,12,-.3,0,Math.PI*2);x.fill();
+  // head/helmet
+  const hg=x.createRadialGradient(-3,-5,2,0,0,13);hg.addColorStop(0,color);hg.addColorStop(1,'#8b6020');
+  x.fillStyle=hg;x.beginPath();x.ellipse(0,0,11,12,0,0,Math.PI*2);x.fill();
+  // helmet crest
+  x.fillStyle='#8b1a1a';x.beginPath();x.moveTo(-3,-11);x.bezierCurveTo(-3,-28,3,-28,3,-11);x.fill();
+  // shield
+  const sg=x.createLinearGradient(-26,18,-10,50);sg.addColorStop(0,'#8b1a1a');sg.addColorStop(1,'#5a0f0f');
+  x.fillStyle=sg;x.beginPath();x.ellipse(-17,30,9,15,-.15,0,Math.PI*2);x.fill();
+  x.strokeStyle='rgba(201,168,76,.6)';x.lineWidth=1;x.stroke();
+  // gladius
+  x.strokeStyle='#d0c090';x.lineWidth=2.5;x.beginPath();x.moveTo(8,15);x.lineTo(26,38);x.stroke();
+  x.strokeStyle='#8b6020';x.lineWidth=4;x.beginPath();x.moveTo(8,15);x.lineTo(13,20);x.stroke();
+  // legs
+  x.fillStyle='#4a3015';x.fillRect(-7,48,7,24);x.fillRect(2,48,7,24);
+  x.fillStyle='#2a1a08';x.fillRect(-9,70,10,6);x.fillRect(1,70,10,6);
+  x.restore();
+}
+function tree(x,tx,ty,h,dark=false){
+  const col=dark?'#0a1008':'#0d1a0a';
+  x.fillStyle='#3a2010';x.fillRect(tx-3,ty,6,h*.35);
+  x.fillStyle=col;
+  x.beginPath();x.moveTo(tx,ty-h*.7);x.lineTo(tx-h*.35,ty);x.lineTo(tx+h*.35,ty);x.closePath();x.fill();
+  x.beginPath();x.moveTo(tx,ty-h);x.lineTo(tx-h*.28,ty-h*.5);x.lineTo(tx+h*.28,ty-h*.5);x.closePath();x.fill();
+}
+function water(x,y,W,speed,t){
+  for(let i=0;i<5;i++){
+    x.beginPath();x.strokeStyle=`rgba(100,170,220,${.08+i*.04})`;x.lineWidth=1.5;
+    const yy=y+i*8;
+    x.moveTo(0,yy);
+    for(let px=0;px<W;px+=18){x.quadraticCurveTo(px+9,yy+Math.sin((px+t*speed+i*40)*.06)*5,px+18,yy)}
+    x.stroke();
+  }
+}
+function fog(x,W,H){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(180,190,210,0)');g.addColorStop(.5,'rgba(180,190,210,.12)');g.addColorStop(1,'rgba(180,190,210,.04)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+
+// ─── SCENE 0: Accampamento in fiamme ───
+function drawFire(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  // Sky – deep red-black night
+  const sky=x.createLinearGradient(0,0,0,H*.65);sky.addColorStop(0,'#090305');sky.addColorStop(1,'#1a0805');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,60);
+  // Ground
+  ground(x,H*.55,H,W,H,'#1a0f05','#0a0502');
+  // Smoke columns
+  for(let i=0;i<5;i++){const sx=[120,280,500,650,800][i],g=x.createRadialGradient(sx,H*.5,5,sx,H*.2,120);g.addColorStop(0,'rgba(60,40,30,.7)');g.addColorStop(1,'rgba(30,20,10,0)');x.fillStyle=g;x.fillRect(sx-80,0,160,H*.7)}
+  // Tents silhouettes
+  [[80,H*.68,100],[240,H*.62,130],[500,H*.6,160],[680,H*.65,120],[820,H*.7,90]].forEach(([tx,ty,tw])=>{
+    x.fillStyle='#1a1005';x.beginPath();x.moveTo(tx,ty);x.lineTo(tx+tw/2,ty-tw*.55);x.lineTo(tx+tw,ty);x.closePath();x.fill();
+    x.fillStyle='#0a0803';x.fillRect(tx+tw*.35,ty-tw*.25,tw*.1,tw*.25);
+  });
+  // Fires
+  [[135,H*.66,20,45],[360,H*.6,24,52],[550,H*.58,28,58],[710,H*.63,18,40]].forEach(([fx,fy,fw,fh])=>{flame(x,fx,fy,fw,fh)});
+  // Fire glow on ground
+  x.fillStyle='rgba(200,80,0,.18)';x.fillRect(0,H*.62,W,H*.38);
+  // Soldier fleeing
+  soldier(x,W*.42,H*.58,.9);
+  // Enemies silhouettes bg
+  [[W*.12,H*.62,.7],[W*.78,H*.6,.65],[W*.85,H*.65,.6]].forEach(([ex,ey,es])=>{
+    x.save();x.translate(ex,ey);x.scale(es,es);x.fillStyle='rgba(0,0,0,.8)';x.beginPath();x.ellipse(0,0,9,11,0,0,Math.PI*2);x.fill();x.fillRect(-6,10,12,28);x.restore();
+  });
+}
+
+// ─── SCENE 1: Fiume Arverno ───
+function drawRiver(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  // Night sky
+  const sky=x.createLinearGradient(0,0,0,H*.5);sky.addColorStop(0,'#050810');sky.addColorStop(1,'#0a1220');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,70);moon(x,W*.82,H*.18,26);
+  // Far hills
+  hill(x,[[0,H*.5],[W*.25,H*.32],[W*.5,H*.38],[W*.75,H*.3],[W,H*.4],[W,H*.55],[0,H*.55]],'#0a0f0a');
+  // River
+  const rg=x.createLinearGradient(0,H*.48,0,H);rg.addColorStop(0,'#0d2035');rg.addColorStop(1,'#081525');x.fillStyle=rg;x.fillRect(0,H*.48,W,H*.52);
+  // Moon reflection
+  const mg=x.createRadialGradient(W*.82,H*.75,2,W*.82,H*.75,80);mg.addColorStop(0,'rgba(255,245,180,.18)');mg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=mg;x.fillRect(0,0,W,H);
+  // Water ripples (static)
+  for(let i=0;i<6;i++){x.beginPath();x.strokeStyle=`rgba(120,180,240,${.06+i*.025})`;x.lineWidth=1.5;const yy=H*.52+i*14;x.moveTo(0,yy);for(let px=0;px<W;px+=20){x.quadraticCurveTo(px+10,yy+Math.sin(px*.09+i*40)*.6*6,px+20,yy)}x.stroke()}
+  // Banks
+  x.fillStyle='#0d1a08';x.beginPath();x.moveTo(0,H*.48);for(let px=0;px<W;px+=30){x.lineTo(px,H*.48+Math.sin(px*.08)*6)}x.lineTo(W,H*.48);x.lineTo(W,0);x.lineTo(0,0);x.closePath();x.fill();
+  // Trees on banks
+  [40,130,210,680,760,850].forEach((tx,i)=>tree(x,tx,H*.47,55+i%2*15,true));
+  // Soldier at edge
+  soldier(x,W*.45,H*.42,.85);
+  // Enemy silhouettes far bank
+  [W*.65,W*.72,W*.8].forEach(ex=>{x.save();x.translate(ex,H*.38);x.scale(.7,.7);x.fillStyle='rgba(0,0,0,.9)';x.beginPath();x.ellipse(0,0,8,10,0,0,Math.PI*2);x.fill();x.fillRect(-5,8,10,22);x.restore()});
+}
+
+// ─── SCENE 2: Foresta dei Druidi ───
+function drawForest(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  // Very dark sky through canopy
+  x.fillStyle='#040806';x.fillRect(0,0,W,H);
+  stars(x,W,H,30);
+  // Forest floor
+  const fg=x.createLinearGradient(0,H*.6,0,H);fg.addColorStop(0,'#050d05');fg.addColorStop(1,'#020602');x.fillStyle=fg;x.fillRect(0,H*.6,W,H*.4);
+  // Massive trees
+  const tpos=[[0,H*.9,80],[60,H*.85,100],[150,H*.8,120],[260,H*.75,140],[350,H*.78,110],[500,H*.72,150],[620,H*.76,130],[720,H*.8,110],[800,H*.85,100],[860,H*.9,80]];
+  tpos.forEach(([tx,ty,th])=>{
+    // trunk
+    const tg=x.createLinearGradient(tx-8,0,tx+8,0);tg.addColorStop(0,'#1a1008');tg.addColorStop(.5,'#2a1f10');tg.addColorStop(1,'#1a1008');
+    x.fillStyle=tg;x.fillRect(tx-6,ty-th*.6,12,th*.7);
+    // foliage layers
+    ['#040d04','#060f06','#081208'].forEach((c,i)=>{
+      x.fillStyle=c;x.beginPath();
+      x.ellipse(tx,ty-th*.6-i*18,th*.4-i*5,th*.35-i*5,0,0,Math.PI*2);x.fill();
+    });
+  });
+  // Mist on ground
+  const mg=x.createLinearGradient(0,H*.7,0,H);mg.addColorStop(0,'rgba(180,210,180,0)');mg.addColorStop(.4,'rgba(160,200,160,.12)');mg.addColorStop(1,'rgba(140,190,140,.05)');x.fillStyle=mg;x.fillRect(0,0,W,H);
+  // Eerie light beams
+  [[W*.3,H*.2],[W*.55,H*.15],[W*.7,H*.25]].forEach(([lx,ly])=>{
+    const lg=x.createRadialGradient(lx,ly,0,lx,ly,120);lg.addColorStop(0,'rgba(180,220,180,.12)');lg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=lg;x.fillRect(0,0,W,H);
+  });
+  // Hidden eyes
+  [[W*.15,H*.55],[W*.75,H*.52],[W*.88,H*.6]].forEach(([ex,ey])=>{
+    x.fillStyle='rgba(180,120,0,.6)';x.beginPath();x.ellipse(ex,ey,4,2,0,0,Math.PI*2);x.fill();
+    x.fillStyle='rgba(200,150,0,.4)';x.beginPath();x.ellipse(ex+14,ey+2,4,2,0,0,Math.PI*2);x.fill();
+  });
+  // Soldier creeping
+  soldier(x,W*.46,H*.6,.8);
+}
+
+// ─── SCENE 3: Villaggio Gallico ───
+function drawVillage(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const sky=x.createLinearGradient(0,0,0,H*.6);sky.addColorStop(0,'#080810');sky.addColorStop(1,'#151015');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,55);moon(x,W*.15,H*.2,22);
+  // Ground
+  ground(x,H*.58,H,W,H,'#181208','#0c0a05');
+  // Houses
+  const houses=[[60,H*.65,110,70],[220,H*.6,130,75],[460,H*.58,150,80],[660,H*.62,120,72],[820,H*.66,100,65]];
+  houses.forEach(([hx,hy,hw,hh])=>{
+    // Wall
+    const wg=x.createLinearGradient(hx,hy,hx+hw,hy);wg.addColorStop(0,'#2a1f0a');wg.addColorStop(1,'#1a1308');
+    x.fillStyle=wg;x.fillRect(hx,hy,hw,hh);
+    // Roof (thatch)
+    x.fillStyle='#1a1005';x.beginPath();x.moveTo(hx-8,hy);x.lineTo(hx+hw/2,hy-hw*.5);x.lineTo(hx+hw+8,hy);x.closePath();x.fill();
+    x.fillStyle='#251808';x.beginPath();x.moveTo(hx-8,hy);x.lineTo(hx+hw/2,hy-hw*.5);x.lineTo(hx+hw+8,hy);x.strokeStyle='#1a1005';x.lineWidth=1;x.stroke();
+    // Window glow
+    const wg2=x.createRadialGradient(hx+hw*.35,hy+hh*.4,1,hx+hw*.35,hy+hh*.4,18);wg2.addColorStop(0,'rgba(255,180,60,.55)');wg2.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=wg2;x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(255,160,40,.7)';x.fillRect(hx+hw*.3,hy+hh*.3,hw*.15,hw*.18);
+    // Door
+    x.fillStyle='#0d0a05';x.fillRect(hx+hw*.43,hy+hh*.5,hw*.14,hh*.5);
+  });
+  // Central bonfire
+  flame(x,W*.5,H*.63,22,50,1);flame(x,W*.5,H*.63,14,35,.85);
+  x.fillStyle='rgba(200,100,0,.15)';x.beginPath();x.ellipse(W*.5,H*.75,120,30,0,0,Math.PI*2);x.fill();
+  // Log
+  x.fillStyle='#3a2010';x.fillRect(W*.5-30,H*.68,60,8);
+  // Soldier and old man
+  soldier(x,W*.44,H*.58,.8);
+  // Old man silhouette
+  x.save();x.translate(W*.58,H*.6);x.fillStyle='rgba(30,20,10,.9)';x.beginPath();x.ellipse(0,0,7,9,0,0,Math.PI*2);x.fill();x.fillRect(-4,8,8,22);x.fillRect(-2,28,4,10);x.restore();
+  [80,200,380,620,760,860].forEach((tx,i)=>tree(x,tx,H*.57,42+i%3*8));
+}
+
+// ─── SCENE 4: Passo di montagna ───
+function drawMountain(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  // Cold dark sky
+  const sky=x.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,'#04060f');sky.addColorStop(1,'#0a0f1a');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,90);moon(x,W*.7,H*.18,30);
+  // Mountains back
+  hill(x,[[0,H],[0,H*.6],[W*.15,H*.3],[W*.3,H*.45],[W*.45,H*.2],[W*.6,H*.38],[W*.75,H*.15],[W*.9,H*.35],[W,H*.5],[W,H]],'#0d1020');
+  // Snow caps
+  [[W*.15,H*.3],[W*.45,H*.2],[W*.75,H*.15]].forEach(([px,py])=>{
+    x.fillStyle='rgba(200,210,230,.15)';x.beginPath();x.moveTo(px,py);x.lineTo(px-40,py+35);x.lineTo(px+40,py+35);x.closePath();x.fill();
+  });
+  // Mid mountains
+  hill(x,[[0,H],[0,H*.7],[W*.2,H*.5],[W*.4,H*.6],[W*.6,H*.45],[W*.8,H*.6],[W,H*.55],[W,H]],'#0a0c18');
+  // Ground/path
+  const gg=x.createLinearGradient(0,H*.72,0,H);gg.addColorStop(0,'#141820');gg.addColorStop(1,'#0a0c14');x.fillStyle=gg;x.fillRect(0,H*.72,W,H);
+  // Path
+  x.fillStyle='rgba(180,180,200,.08)';x.beginPath();x.moveTo(W*.35,H*.72);x.bezierCurveTo(W*.38,H*.8,W*.48,H*.85,W*.5,H);x.lineTo(W*.6,H);x.bezierCurveTo(W*.58,H*.85,W*.62,H*.8,W*.65,H*.72);x.closePath();x.fill();
+  // Fog
+  fog(x,W,H);
+  const fg2=x.createLinearGradient(0,H*.55,0,H*.75);fg2.addColorStop(0,'rgba(150,165,200,0)');fg2.addColorStop(.5,'rgba(150,165,200,.18)');fg2.addColorStop(1,'rgba(150,165,200,0)');x.fillStyle=fg2;x.fillRect(0,0,W,H);
+  // Rider silhouette on ridge
+  x.save();x.translate(W*.72,H*.48);x.fillStyle='rgba(0,0,0,.85)';
+  x.beginPath();x.ellipse(0,8,14,8,0,0,Math.PI*2);x.fill();
+  x.fillRect(-4,-15,8,24);x.beginPath();x.ellipse(0,-18,6,7,0,0,Math.PI*2);x.fill();
+  x.restore();
+  // Soldier on path
+  soldier(x,W*.47,H*.65,.82);
+}
+
+// ─── SCENE 5: Agguato al guado ───
+function drawAmbush(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const sky=x.createLinearGradient(0,0,0,H*.5);sky.addColorStop(0,'#060808');sky.addColorStop(1,'#0d1210');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,50);
+  // Marsh banks
+  hill(x,[[0,H*.55],[W*.3,H*.48],[W*.6,H*.5],[W,H*.45],[W,H*.55],[0,H*.55]],'#0a100a');
+  // Water – dark green-brown
+  const rg=x.createLinearGradient(0,H*.5,0,H);rg.addColorStop(0,'#0a1810');rg.addColorStop(1,'#060f08');x.fillStyle=rg;x.fillRect(0,H*.5,W,H*.5);
+  // Reeds
+  for(let i=0;i<30;i++){const rx=Math.random()*W,ry=H*.45+Math.random()*25;x.strokeStyle='#1a2a10';x.lineWidth=1.5;x.beginPath();x.moveTo(rx,ry+30);x.bezierCurveTo(rx+3,ry+15,rx-2,ry+5,rx+1,ry);x.stroke();x.fillStyle='#2a3a15';x.beginPath();x.ellipse(rx+1,ry,2.5,6,0,0,Math.PI*2);x.fill()}
+  // Water ripples
+  for(let i=0;i<5;i++){x.beginPath();x.strokeStyle=`rgba(80,160,100,${.05+i*.03})`;x.lineWidth=1.2;const yy=H*.53+i*15;x.moveTo(0,yy);for(let px=0;px<W;px+=22){x.quadraticCurveTo(px+11,yy+Math.sin(px*.07+i*35)*.5*7,px+22,yy)}x.stroke()}
+  // Arrows in flight
+  [[W*.62,H*.35,W*.45,H*.48],[W*.7,H*.3,W*.5,H*.45]].forEach(([x1,y1,x2,y2])=>{
+    x.save();x.strokeStyle='#8b6030';x.lineWidth=2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const ang=Math.atan2(y2-y1,x2-x1);x.translate(x1,y1);x.rotate(ang);x.fillStyle='#8b6030';x.beginPath();x.moveTo(0,0);x.lineTo(-8,-3);x.lineTo(-8,3);x.closePath();x.fill();x.restore()});
+  // Ambushers
+  [[W*.2,H*.5,.75],[W*.68,H*.48,.7],[W*.78,H*.52,.65]].forEach(([ex,ey,es])=>{
+    x.save();x.translate(ex,ey);x.scale(es,es);x.fillStyle='#1a1008';
+    x.beginPath();x.ellipse(0,0,8,10,0,0,Math.PI*2);x.fill();x.fillRect(-5,9,10,25);
+    x.strokeStyle='#5a4020';x.lineWidth=3;x.beginPath();x.moveTo(10,15);x.lineTo(28,35);x.stroke();
+    x.restore();
+  });
+  // Hero
+  soldier(x,W*.43,H*.43,.88);
+}
+
+// ─── SCENE 6: Traditore Romano ───
+function drawTraitor(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const sky=x.createLinearGradient(0,0,0,H*.6);sky.addColorStop(0,'#07050a');sky.addColorStop(1,'#12080f');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,40);
+  // Stone road
+  const gg=x.createLinearGradient(0,H*.6,0,H);gg.addColorStop(0,'#1a1a12');gg.addColorStop(1,'#0f0f0a');x.fillStyle=gg;x.fillRect(0,H*.6,W,H*.4);
+  // Stone texture on road
+  for(let i=0;i<20;i++){x.strokeStyle='rgba(255,255,255,.04)';x.lineWidth=.8;x.beginPath();const sx=Math.random()*W,sy=H*.62+Math.random()*H*.35;x.ellipse(sx,sy,Math.random()*30+15,Math.random()*12+6,Math.random()*.5,0,Math.PI*2);x.stroke()}
+  // Columns
+  [[W*.25,H*.1],[W*.35,H*.1],[W*.62,H*.1],[W*.72,H*.1]].forEach(([cx,cy])=>{
+    const cg=x.createLinearGradient(cx-15,0,cx+15,0);cg.addColorStop(0,'#1f1a0f');cg.addColorStop(.4,'#2f2818');cg.addColorStop(1,'#1a1508');
+    x.fillStyle=cg;x.fillRect(cx-12,cy,24,H*.65);
+    x.fillStyle='#2a2210';x.fillRect(cx-16,cy,32,12);x.fillRect(cx-16,cy+H*.6,32,14);
+  });
+  // Torches on columns
+  [[W*.255,H*.25],[W*.355,H*.25],[W*.625,H*.25],[W*.725,H*.25]].forEach(([tx,ty])=>torch(x,tx,ty));
+  // Eagle standard (Roman)
+  x.strokeStyle='rgba(201,168,76,.7)';x.lineWidth=3;x.beginPath();x.moveTo(W*.5,H*.15);x.lineTo(W*.5,H*.65);x.stroke();
+  x.fillStyle='rgba(201,168,76,.6)';x.beginPath();x.moveTo(W*.5,H*.1);x.bezierCurveTo(W*.5-20,H*.15,W*.5-5,H*.25,W*.5,H*.2);x.bezierCurveTo(W*.5+5,H*.25,W*.5+20,H*.15,W*.5,H*.1);x.fill();
+  // Traitor centurion
+  x.save();x.translate(W*.38,H*.5);
+  const tg=x.createLinearGradient(0,0,0,50);tg.addColorStop(0,'#8b7030');tg.addColorStop(1,'#5a4020');
+  x.fillStyle=tg;x.beginPath();x.ellipse(0,28,12,30,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#c9a84c';x.beginPath();x.ellipse(0,0,13,14,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#8b1a1a';x.beginPath();x.moveTo(-5,-13);x.bezierCurveTo(-5,-32,5,-32,5,-13);x.fill();
+  x.strokeStyle='#c0c0c0';x.lineWidth=3;x.beginPath();x.moveTo(15,20);x.lineTo(38,42);x.stroke();
+  x.fillStyle='#5a1a1a';x.beginPath();x.ellipse(-20,35,11,17,-.15,0,Math.PI*2);x.fill();
+  x.restore();
+  // Our soldier
+  soldier(x,W*.62,H*.5,.88);
+}
+
+// ─── SCENE 7: Colline di Bibracte ───
+function drawDawn(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  // Pre-dawn sky – deep blue purple
+  const sky=x.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,'#06080f');sky.addColorStop(.5,'#0c0f20');sky.addColorStop(1,'#1a0f08');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,80);
+  // Dawn glow on horizon
+  const dg=x.createRadialGradient(W*.25,H*.55,10,W*.25,H*.55,250);dg.addColorStop(0,'rgba(255,180,60,.35)');dg.addColorStop(.5,'rgba(200,80,20,.15)');dg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=dg;x.fillRect(0,0,W,H);
+  // Hills layers
+  hill(x,[[0,H],[0,H*.65],[W*.2,H*.5],[W*.4,H*.55],[W*.6,H*.45],[W*.8,H*.5],[W,H*.55],[W,H]],'#0d1008');
+  hill(x,[[0,H],[0,H*.72],[W*.15,H*.62],[W*.4,H*.68],[W*.6,H*.6],[W*.8,H*.65],[W,H*.7],[W,H]],'#0a0d06');
+  // Foreground
+  ground(x,H*.74,H,W,H,'#0d0f08','#080a05');
+  // Roman camp lights in distance
+  [[W*.22,H*.55],[W*.28,H*.52],[W*.35,H*.57],[W*.18,H*.58]].forEach(([lx,ly])=>{
+    x.fillStyle='rgba(255,200,80,.55)';x.beginPath();x.arc(lx,ly,2.5,0,Math.PI*2);x.fill();
+    const lg=x.createRadialGradient(lx,ly,1,lx,ly,35);lg.addColorStop(0,'rgba(255,200,80,.2)');lg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=lg;x.fillRect(0,0,W,H);
+  });
+  // Roman fort outline in distance
+  x.fillStyle='rgba(40,35,20,.7)';x.fillRect(W*.15,H*.48,W*.25,H*.12);x.fillRect(W*.12,H*.44,W*.06,H*.16);x.fillRect(W*.35,H*.44,W*.06,H*.16);
+  // Trees silhouettes
+  [700,760,820,870].forEach((tx,i)=>tree(x,tx,H*.72,55+i*5));
+  // Cavalry rider chasing (silhouette)
+  x.save();x.translate(W*.75,H*.67);x.scale(.9,.9);
+  x.fillStyle='rgba(0,0,0,.88)';x.beginPath();x.ellipse(0,10,18,10,-.1,0,Math.PI*2);x.fill();
+  x.fillRect(-4,-18,9,30);x.beginPath();x.ellipse(2,-22,7,8,0,0,Math.PI*2);x.fill();
+  x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=5;x.beginPath();x.moveTo(8,-12);x.lineTo(22,-4);x.stroke();
+  x.restore();
+  // Soldier running
+  soldier(x,W*.44,H*.68,.85);
+}
+
+// ─── SCENE 8: Duello finale ───
+function drawDuel(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  x.fillStyle='#060304';x.fillRect(0,0,W,H);
+  stars(x,W,H,50);
+  // Dramatic red-black arena
+  const rg=x.createRadialGradient(W*.5,H*.9,20,W*.5,H*.9,400);rg.addColorStop(0,'rgba(140,20,0,.4)');rg.addColorStop(.6,'rgba(60,5,0,.2)');rg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+  // Ground
+  ground(x,H*.62,H,W,H,'#150c08','#0a0605');
+  // Blood stains on ground
+  [[W*.38,H*.78],[W*.55,H*.82],[W*.48,H*.9]].forEach(([bx,by])=>{
+    x.fillStyle='rgba(100,10,5,.45)';x.beginPath();x.ellipse(bx,by,30+Math.random()*20,8+Math.random()*5,Math.random()*.8,0,Math.PI*2);x.fill();
+  });
+  // Torches arena
+  [[W*.1,H*.3],[W*.2,H*.25],[W*.78,H*.28],[W*.88,H*.32]].forEach(([tx,ty])=>torch(x,tx,ty));
+  // Fire glow
+  [[W*.12,H*.36],[W*.88,H*.34]].forEach(([gx,gy])=>{const g=x.createRadialGradient(gx,gy,2,gx,gy,90);g.addColorStop(0,'rgba(255,140,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)});
+  // Gallic warrior (bigger, darker)
+  x.save();x.translate(W*.62,H*.42);x.scale(1.15,1.15);
+  x.fillStyle='#2a1a08';x.beginPath();x.ellipse(0,28,14,32,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#1a1008';x.beginPath();x.ellipse(0,0,14,15,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#3a2010';x.beginPath();x.moveTo(-6,-14);x.bezierCurveTo(-10,-30,-4,-35,0,-30);x.bezierCurveTo(4,-35,10,-30,6,-14);x.fill();
+  x.strokeStyle='#7a5020';x.lineWidth=4;x.beginPath();x.moveTo(-14,20);x.lineTo(-38,45);x.stroke();
+  x.fillStyle='#1a0a05';x.beginPath();x.ellipse(22,40,13,18,.15,0,Math.PI*2);x.fill();
+  x.restore();
+  // Our soldier (hero)
+  soldier(x,W*.33,H*.42,.98);
+  // Clash spark
+  const sp=x.createRadialGradient(W*.48,H*.55,0,W*.48,H*.55,25);sp.addColorStop(0,'rgba(255,255,200,.8)');sp.addColorStop(.4,'rgba(255,200,50,.4)');sp.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sp;x.fillRect(0,0,W,H);
+}
+
+// ─── SCENE 9: Porte di Cesare ───
+function drawGate(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const sky=x.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,'#06080f');sky.addColorStop(.6,'#0d1020');sky.addColorStop(1,'#141805');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,70);
+  // Dawn tinge
+  const dg=x.createRadialGradient(W*.5,H*.7,5,W*.5,H*.7,300);dg.addColorStop(0,'rgba(201,168,76,.12)');dg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=dg;x.fillRect(0,0,W,H);
+  // Ground
+  ground(x,H*.65,H,W,H,'#181808','#0d0d05');
+  // Roman gate
+  const gx=W*.3,gw=W*.4,gy=H*.08;
+  const wg=x.createLinearGradient(gx,0,gx+gw,0);wg.addColorStop(0,'#181508');wg.addColorStop(.5,'#252010');wg.addColorStop(1,'#181508');
+  x.fillStyle=wg;x.fillRect(gx,gy,gw,H*.65);
+  // Gate arch opening
+  x.fillStyle='#05060a';x.beginPath();x.moveTo(W*.42,H*.73);x.lineTo(W*.42,H*.45);x.arc(W*.5,H*.45,W*.08,Math.PI,0);x.lineTo(W*.58,H*.73);x.closePath();x.fill();
+  // Portcullis lines
+  x.strokeStyle='rgba(50,40,20,.8)';x.lineWidth=2;for(let i=0;i<5;i++){x.beginPath();x.moveTo(W*.42+i*W*.04,H*.45);x.lineTo(W*.42+i*W*.04,H*.73);x.stroke()}for(let i=0;i<5;i++){x.beginPath();x.moveTo(W*.42,H*.48+i*W*.05);x.lineTo(W*.58,H*.48+i*W*.05);x.stroke()}
+  // Battlements
+  x.fillStyle='#201c0a';[0,.07,.14,.21,.28,.35,.42,.49,.56,.63,.7,.77,.84,.91].forEach(p=>{x.fillRect(gx+gw*p,gy-18,gw*.05,18)});
+  // Towers
+  [[gx-35,gy-10,35,H*.7],[gx+gw,gy-10,35,H*.7]].forEach(([tx,ty,tw,th])=>{const tg=x.createLinearGradient(tx,0,tx+tw,0);tg.addColorStop(0,'#1a1608');tg.addColorStop(1,'#12100a');x.fillStyle=tg;x.fillRect(tx,ty,tw,th)});
+  // Eagle standards
+  [[gx-20,gy-30],[gx+gw+5,gy-30]].forEach(([sx,sy])=>{x.strokeStyle='rgba(201,168,76,.6)';x.lineWidth=2.5;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx,sy+60);x.stroke();x.fillStyle='rgba(201,168,76,.55)';x.beginPath();x.moveTo(sx,sy);x.bezierCurveTo(sx-15,sy+12,sx-3,sy+22,sx,sy+18);x.bezierCurveTo(sx+3,sy+22,sx+15,sy+12,sx,sy);x.fill()});
+  // Torches on gate
+  [[gx+10,H*.3],[gx+gw-10,H*.3]].forEach(([tx,ty])=>torch(x,tx,ty));
+  // Guards
+  [[gx+12,H*.58,.8],[gx+gw-25,H*.6,.8]].forEach(([gsx,gsy,gs])=>soldier(x,gsx,gsy,gs));
+  // Our soldier arriving
+  soldier(x,W*.2,H*.62,.9);
+}
+
+// ─── INTRO: Roman battlefield at night ───
+function drawIntro(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const sky=x.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,'#04030a');sky.addColorStop(.6,'#100808');sky.addColorStop(1,'#1a0805');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  stars(x,W,H,90);moon(x,W*.8,H*.18,32);
+  // Distant burning Rome/camp
+  const burg=x.createRadialGradient(W*.5,H*.55,10,W*.5,H*.55,200);burg.addColorStop(0,'rgba(220,80,10,.5)');burg.addColorStop(.5,'rgba(140,40,5,.25)');burg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=burg;x.fillRect(0,0,W,H);
+  hill(x,[[0,H],[0,H*.6],[W*.15,H*.45],[W*.3,H*.5],[W*.5,H*.4],[W*.7,H*.48],[W*.85,H*.42],[W,H*.5],[W,H]],'#0d0808');
+  ground(x,H*.6,H,W,H,'#130c05','#080502');
+  // Column ruins
+  [[W*.15,H*.18],[W*.25,H*.2],[W*.7,H*.16],[W*.78,H*.2]].forEach(([cx,cy])=>{
+    const cg=x.createLinearGradient(cx-10,0,cx+10,0);cg.addColorStop(0,'#1a1508');cg.addColorStop(.5,'#2a2010');cg.addColorStop(1,'#181208');
+    x.fillStyle=cg;x.fillRect(cx-9,cy,18,H*.55);
+    x.fillStyle='rgba(220,80,10,.08)';x.fillRect(cx-9,cy,18,H*.55);
+  });
+  // Flames everywhere
+  [[W*.2,H*.6,18,42],[W*.35,H*.57,14,35],[W*.6,H*.58,20,46],[W*.75,H*.62,16,38],[W*.88,H*.6,12,30]].forEach(([fx,fy,fw,fh])=>flame(x,fx,fy,fw,fh));
+  // Hero soldier – large and centered
+  soldier(x,W*.48,H*.5,1.1,'#e8c060');
+  // Roman eagle above
+  x.strokeStyle='rgba(201,168,76,.35)';x.lineWidth=2;x.beginPath();x.moveTo(W*.5,H*.12);x.lineTo(W*.5,H*.38);x.stroke();
+  x.fillStyle='rgba(201,168,76,.3)';x.beginPath();x.moveTo(W*.5,H*.08);x.bezierCurveTo(W*.5-25,H*.16,W*.5-5,H*.26,W*.5,H*.22);x.bezierCurveTo(W*.5+5,H*.26,W*.5+25,H*.16,W*.5,H*.08);x.fill();
+}
+
+// ─── VICTORY: Sunlit Roman forum ───
+function drawVictory(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  // Golden dawn sky
+  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0d0a04');sky.addColorStop(.4,'#2a1c06');sky.addColorStop(.7,'#3d2808');sky.addColorStop(1,'#1a1205');x.fillStyle=sky;x.fillRect(0,0,W,H);
+  // Sun
+  const sg=x.createRadialGradient(W*.5,H*.15,5,W*.5,H*.15,180);sg.addColorStop(0,'rgba(255,240,150,.6)');sg.addColorStop(.3,'rgba(220,160,40,.3)');sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,250,200,.5)';x.beginPath();x.arc(W*.5,H*.15,22,0,Math.PI*2);x.fill();
+  // Columns
+  [[W*.1,H*.05],[W*.22,H*.05],[W*.35,H*.05],[W*.6,H*.05],[W*.73,H*.05],[W*.85,H*.05]].forEach(([cx,cy])=>{
+    const cg=x.createLinearGradient(cx-14,0,cx+14,0);cg.addColorStop(0,'#3a3020');cg.addColorStop(.4,'#504030');cg.addColorStop(1,'#302818');
+    x.fillStyle=cg;x.fillRect(cx-12,cy,24,H*.75);
+    x.fillStyle='rgba(255,220,100,.1)';x.fillRect(cx-12,cy,24,H*.75);
+    x.fillStyle='#403525';x.fillRect(cx-16,cy,32,14);x.fillRect(cx-16,cy+H*.7,32,16);
+  });
+  // Golden ground
+  const gg=x.createLinearGradient(0,H*.7,0,H);gg.addColorStop(0,'#2a2010');gg.addColorStop(1,'#1a1208');x.fillStyle=gg;x.fillRect(0,H*.7,W,H*.3);
+  // Triumphant soldier
+  soldier(x,W*.5,H*.45,1.2,'#ffd700');
+  // Laurel wreath suggestion
+  x.strokeStyle='rgba(100,200,50,.5)';x.lineWidth=3;x.beginPath();x.arc(W*.5,H*.37,22,Math.PI*.8,Math.PI*.2,-true);x.stroke();
+}
+
+// ─── DEFEAT: Dark battlefield ───
+function drawDefeat(canvas){
+  const x=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  x.fillStyle='#04020a';x.fillRect(0,0,W,H);
+  stars(x,W,H,50);
+  // Red moonlight
+  const mg=x.createRadialGradient(W*.35,H*.2,5,W*.35,H*.2,200);mg.addColorStop(0,'rgba(150,20,20,.4)');mg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=mg;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(180,30,30,.35)';x.beginPath();x.arc(W*.35,H*.18,22,0,Math.PI*2);x.fill();
+  hill(x,[[0,H],[0,H*.6],[W*.3,H*.5],[W*.6,H*.55],[W,H*.5],[W,H]],'#0a0508');
+  ground(x,H*.62,H,W,H,'#100808','#080505');
+  // Broken weapons
+  x.strokeStyle='#5a4020';x.lineWidth=4;x.beginPath();x.moveTo(W*.25,H*.72);x.lineTo(W*.35,H*.58);x.stroke();
+  x.strokeStyle='#8a7040';x.lineWidth=2;x.beginPath();x.moveTo(W*.6,H*.7);x.lineTo(W*.7,H*.6);x.stroke();
+  // Fallen soldier (lying)
+  x.save();x.translate(W*.48,H*.68);x.rotate(-.4);
+  x.fillStyle='#6a4820';x.beginPath();x.ellipse(0,0,35,14,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#a07030';x.beginPath();x.ellipse(-32,0,14,12,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#8b1a1a';x.beginPath();x.ellipse(5,10,12,15,.3,0,Math.PI*2);x.fill();
+  x.restore();
+  // Blood pool
+  x.fillStyle='rgba(100,8,8,.5)';x.beginPath();x.ellipse(W*.48,H*.75,55,15,0,0,Math.PI*2);x.fill();
+  // Ravens
+  [[W*.22,H*.45],[W*.55,H*.35],[W*.72,H*.42]].forEach(([bx,by])=>{
+    x.fillStyle='rgba(10,5,15,.9)';x.beginPath();x.ellipse(bx,by,9,5,-.3,0,Math.PI*2);x.fill();
+    x.beginPath();x.ellipse(bx+8,by-3,5,4,0,0,Math.PI*2);x.fill();
+  });
+}
+
+/* ═══════════════ PAINTERS MAP ═══════════════ */
+const painters=[drawFire,drawRiver,drawForest,drawVillage,drawMountain,drawAmbush,drawTraitor,drawDawn,drawDuel,drawGate];
+
+/* ═══════════════ GAME DATA ═══════════════ */
+const scenes=[
+  {title:"L'ACCAMPAMENTO IN FIAMME",desc:"Le grida degli Arverni squarciano la notte. Sguscia tra le tende — il fuoco è ovunque."},
+  {title:"IL FIUME ARVERNO",desc:"Acque nere e impetuose. I guerrieri urlano sulla riva opposta. Dove è il guado?"},
+  {title:"LA FORESTA DEI DRUIDI",desc:"Querce millenarie nascondono ombre nemiche. Senti passi vicini. Fermati. Ascolta."},
+  {title:"IL VILLAGGIO GALLICO",desc:"Case di legno, fuochi nei focolari. Un vecchio Gallo ti offre riparo. Ti fidi?"},
+  {title:"IL PASSO DI MONTAGNA",desc:"Vento gelido, nebbia fitta. Cavalieri gallici sul crinale. C'è solo un sentiero."},
+  {title:"L'AGGUATO AL GUADO",desc:"Frecce fischiano nell'aria. Tre guerrieri emergono dai canneti. Il gladio è l'unica via."},
+  {title:"IL TRADITORE ROMANO",desc:"Un centurione ti sbarra la via. Porta l'aquila di Roma — ma ha gli occhi di un traditore."},
+  {title:"LE COLLINE DI BIBRACTE",desc:"L'alba si avvicina. Il campo romano brilla in lontananza. Ma un cavaliere ti insegue!"},
+  {title:"IL DUELLO FINALE",desc:"Il campione di Vercingetorige ti aspetta. Alto come una quercia, feroce come un lupo."},
+  {title:"LE PORTE DI CESARE",desc:"Le sentinelle della X Legio. Il campo romano è a cento passi. Ce la stai facendo!"}
+];
+
+const questions=[
+  {q:"Quale forma è la 1ª persona singolare del presente indicativo attivo di <span class='lh'>amare</span>?",a:["amo","amas","amamus","amat"],c:0,e:"La 1ª pers. sing. pres. ind. att. di 'amare' è <em>amo</em>. La desinenza è -o."},
+  {q:"Quale forma è la 3ª persona plurale del presente indicativo attivo di <span class='lh'>portare</span>?",a:["portat","portant","portamus","portatis"],c:1,e:"La 3ª pers. plur. pres. ind. att. è <em>portant</em>. Desinenza -ant per la 1ª coniugazione."},
+  {q:"Quale è l'infinito presente attivo di <span class='lh'>amare</span>?",a:["amari","amare","amatum","amans"],c:1,e:"L'infinito presente attivo della 1ª coniugazione termina in <em>-are</em>: <em>amare</em>."},
+  {q:"La forma <span class='lh'>laudamus</span> a quale persona e numero corrisponde?",a:["1ª sing.","2ª plur.","1ª plur.","3ª sing."],c:2,e:"<em>Laudamus</em> = 1ª persona plurale: 'noi lodiamo'. Desinenza -mus."},
+  {q:"Quale forma è la 2ª persona singolare del presente indicativo attivo di <span class='lh'>vocare</span>?",a:["vocat","vocas","vocamus","voco"],c:1,e:"La 2ª pers. sing. pres. ind. att. di 'vocare' è <em>vocas</em>. Desinenza -as."},
+  {q:"Quale forma è la 1ª persona singolare del presente di <span class='lh'>monere</span>?",a:["monet","mones","moneo","monemus"],c:2,e:"<em>Moneo</em> = 'io ammonisco'. La 2ª coniugazione ha desinenza -o alla 1ª pers. sing."},
+  {q:"Quale è l'infinito presente attivo di <span class='lh'>videre</span>?",a:["visum","videri","vedere","videre"],c:3,e:"L'infinito presente attivo della 2ª coniugazione termina in <em>-ēre</em>: <em>videre</em>."},
+  {q:"Completa: 'Milites hostes <span class='lh'>__</span>' (i soldati vedono i nemici, 3ª plur.)",a:["videt","videtur","vident","videbant"],c:2,e:"<em>Vident</em> = 3ª persona plurale di 'videre'. Desinenza -nt."},
+  {q:"Quale forma di <span class='lh'>habere</span> corrisponde a 'voi avete'?",a:["habetis","habent","habeo","habemus"],c:0,e:"<em>Habetis</em> = 2ª persona plurale: 'voi avete'. Desinenza -tis."},
+  {q:"La 1ª persona plurale di <span class='lh'>docere</span> è:",a:["docet","docemus","docent","doceo"],c:1,e:"<em>Docemus</em> = 'noi insegniamo'. La desinenza -mus indica la 1ª persona plurale."},
+  {q:"Quale è l'infinito presente attivo di <span class='lh'>legere</span>?",a:["legi","legere","lectum","legens"],c:1,e:"L'infinito della 3ª coniugazione termina in <em>-ĕre</em> (breve): <em>legere</em>."},
+  {q:"La 1ª persona singolare di <span class='lh'>dicere</span> è:",a:["dicis","dicit","dico","dicimus"],c:2,e:"<em>Dico</em> = 'io dico'. La 1ª pers. sing. della 3ª coniugazione ha desinenza -o."},
+  {q:"La 3ª persona plurale di <span class='lh'>mittere</span> è:",a:["mittit","mittunt","mittimus","mittitis"],c:1,e:"<em>Mittunt</em> = 'essi mandano'. Desinenza -unt per la 3ª coniugazione al plurale."},
+  {q:"Quale forma di <span class='lh'>currere</span> significa 'tu corri'?",a:["currit","curro","curris","currunt"],c:2,e:"<em>Curris</em> = 'tu corri'. La 2ª pers. sing. della 3ª coniugazione ha desinenza -is."},
+  {q:"La 2ª persona plurale di <span class='lh'>scribere</span> è:",a:["scribit","scribimus","scribitis","scribunt"],c:2,e:"<em>Scribitis</em> = 'voi scrivete'. Desinenza -itis per la 2ª pers. plur. della 3ª coniugazione."},
+  {q:"Quale è l'infinito presente attivo di <span class='lh'>audire</span>?",a:["audiri","audire","auditum","audiens"],c:1,e:"L'infinito della 4ª coniugazione termina in <em>-īre</em>: <em>audire</em>."},
+  {q:"La 1ª persona singolare di <span class='lh'>venire</span> è:",a:["venit","venio","venimus","venis"],c:1,e:"<em>Venio</em> = 'io vengo'. La 4ª coniugazione alla 1ª pers. sing. aggiunge -io al tema."},
+  {q:"La 3ª persona plurale di <span class='lh'>audire</span> è:",a:["audit","audiunt","audimus","auditis"],c:1,e:"<em>Audiunt</em> = 'essi ascoltano'. Desinenza -unt (con i tematico: -iunt)."},
+  {q:"'Voi dormite' in latino (dormire, 4ª coniug.) è:",a:["dormit","dormimus","dormitis","dormiunt"],c:2,e:"<em>Dormitis</em> = 'voi dormite'. Desinenza -itis per la 2ª pers. plur."},
+  {q:"La 2ª persona singolare di <span class='lh'>scire</span> (sapere) è:",a:["scit","scio","scis","sciunt"],c:2,e:"<em>Scis</em> = 'tu sai'. La 2ª pers. sing. della 4ª coniugazione ha desinenza -is."},
+  {q:"Quale è l'infinito presente PASSIVO di <span class='lh'>amare</span>?",a:["amare","amatus","amari","amatum"],c:2,e:"L'infinito presente passivo della 1ª coniugazione è <em>amari</em>. Si sostituisce -re con -ri."},
+  {q:"Quale è l'infinito presente PASSIVO di <span class='lh'>monere</span>?",a:["monere","monitus","monendi","moneri"],c:3,e:"L'infinito presente passivo della 2ª coniugazione è <em>moneri</em>."},
+  {q:"L'infinito presente PASSIVO di <span class='lh'>ducere</span> è:",a:["duci","ducere","ductum","ducendi"],c:0,e:"L'infinito presente passivo della 3ª coniugazione è <em>duci</em> (non -eri ma -i)."},
+  {q:"L'infinito presente PASSIVO di <span class='lh'>audire</span> è:",a:["audire","audiri","auditum","audiendi"],c:1,e:"L'infinito presente passivo della 4ª coniugazione è <em>audiri</em>."},
+  {q:"Quale NON è un infinito presente passivo corretto?",a:["laudari","moneri","legeri","audiri"],c:2,e:"<em>Legeri</em> è sbagliato! Il passivo di 'legere' (3ª coniug.) è <em>legi</em>, non 'legeri'."},
+  {q:"La 3ª persona singolare del presente PASSIVO di <span class='lh'>amare</span> è:",a:["amatur","amabar","amabatur","amatus est"],c:0,e:"<em>Amatur</em> = 'egli/essa è amato/a'. Desinenza passiva -tur alla 3ª pers. sing."},
+  {q:"'Noi siamo lodati' in latino (laudare, passivo) è:",a:["laudant","laudamur","laudamus","laudantur"],c:1,e:"<em>Laudamur</em> = 'noi siamo lodati'. Desinenza passiva -mur alla 1ª pers. plur."},
+  {q:"La 2ª persona singolare del presente PASSIVO di <span class='lh'>videre</span> è:",a:["vides","videris","videtur","videor"],c:1,e:"<em>Videris</em> = 'tu sei visto'. Desinenza passiva -ris alla 2ª pers. sing."},
+  {q:"'Voi siete visti' in latino (videre, passivo) è:",a:["videtis","videntur","videmini","videris"],c:2,e:"<em>Videmini</em> = 'voi siete visti'. Desinenza passiva -mini alla 2ª pers. plur."},
+  {q:"La 1ª persona singolare del presente PASSIVO di <span class='lh'>portare</span> è:",a:["portor","portaris","portatur","portamur"],c:0,e:"<em>Portor</em> = 'io sono portato'. Desinenza passiva -or alla 1ª pers. sing."},
+  {q:"La 3ª persona singolare del presente PASSIVO di <span class='lh'>mittere</span> è:",a:["mittit","mittitur","mitteris","mittuntur"],c:1,e:"<em>Mittitur</em> = 'egli/essa è mandato/a'. Desinenza passiva -tur."},
+  {q:"'Io sono condotto' in latino (ducere, passivo) è:",a:["duco","ducar","ducor","duceris"],c:2,e:"<em>Ducor</em> = 'io sono condotto'. Desinenza passiva -or alla 1ª pers. sing. del presente."},
+  {q:"La 3ª persona plurale del presente PASSIVO di <span class='lh'>audire</span> è:",a:["audiuntur","audiunt","auditur","audimini"],c:0,e:"<em>Audiuntur</em> = 'essi sono ascoltati'. Desinenza passiva -ntur alla 3ª pers. plur."},
+  {q:"'Noi siamo ascoltati' in latino (audire, passivo) è:",a:["audimur","audiemur","audiamur","audimus"],c:0,e:"<em>Audimur</em> = 'noi siamo ascoltati'. Desinenza passiva -mur."},
+  {q:"La 2ª persona plurale del presente PASSIVO di <span class='lh'>legere</span> è:",a:["legitis","leguntur","legimini","legitur"],c:2,e:"<em>Legimini</em> = 'voi siete letti'. Desinenza passiva -mini alla 2ª pers. plur."},
+  {q:"La 1ª persona singolare dell'imperfetto ATTIVO di <span class='lh'>amare</span> è:",a:["amabam","amavi","amabat","amabo"],c:0,e:"<em>Amabam</em> = 'io amavo'. L'imperfetto attivo della 1ª coniug. usa il suffisso -ba-."},
+  {q:"La 3ª persona plurale dell'imperfetto ATTIVO di <span class='lh'>monere</span> è:",a:["monebunt","monebant","monerant","monebat"],c:1,e:"<em>Monebant</em> = 'essi ammonivano'. Imperfetto 3ª plur.: tema + -ba- + -nt."},
+  {q:"'Tu dicevi' in latino (dicere, imperfetto attivo) è:",a:["dixit","dicis","dicebas","dixisti"],c:2,e:"<em>Dicebas</em> = 'tu dicevi'. L'imperfetto della 3ª coniug. usa il suffisso -eba-."},
+  {q:"La 1ª persona plurale dell'imperfetto ATTIVO di <span class='lh'>audire</span> è:",a:["audiebamus","audivimus","audiamus","audiebant"],c:0,e:"<em>Audiebamus</em> = 'noi ascoltavamo'. Imperfetto della 4ª coniugazione: -ieba-."},
+  {q:"'Voi avevate' in latino (habere, imperfetto attivo) è:",a:["habebatis","habetis","habuistis","habeatis"],c:0,e:"<em>Habebatis</em> = 'voi avevate'. Imperfetto 2ª plur.: -ba- + -tis."},
+  {q:"'Io ero amato' in latino (amare, imperfetto passivo) è:",a:["amabar","amaveram","amabam","amatum eram"],c:0,e:"<em>Amabar</em> = 'io ero amato'. Imperfetto passivo 1ª pers. sing.: -ba- + -r."},
+  {q:"La 3ª persona singolare del futuro ATTIVO di <span class='lh'>amare</span> è:",a:["amabat","amabit","amavit","amat"],c:1,e:"<em>Amabit</em> = 'egli amerà'. Futuro 1ª/2ª coniug.: suffisso -bi- (tranne 1ª e 2ª pers.)."},
+  {q:"Il futuro ATTIVO della 3ª coniugazione alla 1ª persona singolare di <span class='lh'>dicere</span> è:",a:["dicebam","dicam","dico","dicabo"],c:1,e:"<em>Dicam</em> = 'io dirò'. Futuro della 3ª e 4ª coniugazione usa -a-/-e- (non -bi-)."},
+  {q:"'Essi ascolteranno' in latino (audire, futuro attivo) è:",a:["audient","audiebant","audiunt","audiverint"],c:0,e:"<em>Audient</em> = 'essi ascolteranno'. Futuro della 4ª coniugazione: -ie- + -nt."},
+  {q:"Il futuro PASSIVO di <span class='lh'>laudare</span> alla 3ª persona singolare è:",a:["laudabatur","laudabitur","laudatur","laudatum erit"],c:1,e:"<em>Laudabitur</em> = 'egli sarà lodato'. Futuro passivo: -bi- + -tur."},
+  {q:"Quale delle seguenti è una forma del PERFETTO indicativo attivo di <span class='lh'>amare</span>?",a:["amabam","amo","amavi","amabit"],c:2,e:"<em>Amavi</em> = 'io amai/ho amato'. Il perfetto attivo della 1ª coniug. si forma con il suffisso -v-."},
+  {q:"'Essi avevano visto' (piuccheperfetto di videre) è:",a:["viderant","viderunt","videbant","viderint"],c:0,e:"<em>Viderant</em> = 'essi avevano visto'. Il piuccheperfetto usa -era- come suffisso."},
+  {q:"Quale forma corrisponde all'infinito PERFETTO ATTIVO di <span class='lh'>amare</span>?",a:["amare","amari","amavisse","amatum esse"],c:2,e:"<em>Amavisse</em> = infinito perfetto attivo: tema del perfetto + -isse."},
+  {q:"Quale forma corrisponde all'infinito PERFETTO PASSIVO di <span class='lh'>amare</span>?",a:["amavisse","amatum esse","amari","amatum iri"],c:1,e:"<em>Amatum esse</em> = infinito perfetto passivo: participio perfetto passivo + esse."},
+  {q:"Il CONGIUNTIVO PRESENTE ATTIVO di <span class='lh'>amare</span> alla 1ª sing. è:",a:["amem","amam","amo","amavi"],c:0,e:"<em>Amem</em> = cong. presente attivo. La 1ª coniug. usa la vocale tematica -e- al congiuntivo."},
+  {q:"Quale forma di <span class='lh'>esse</span> (essere) significa 'essi erano'?",a:["sunt","erant","erunt","fuerunt"],c:1,e:"<em>Erant</em> = 'essi erano'. Imperfetto indicativo di esse: erat, eramus, eratis, erant."},
+  {q:"L'imperativo presente ATTIVO di <span class='lh'>amare</span> alla 2ª singolare è:",a:["amas","amate","ama","amato"],c:2,e:"<em>Ama!</em> = 'ama!' (tu). L'imperativo della 1ª coniugazione perde la desinenza -re dell'infinito."},
+  {q:"L'imperativo presente ATTIVO di <span class='lh'>dicere</span> alla 2ª singolare è:",a:["dice","dicite","dic","dicis"],c:2,e:"<em>Dic!</em> = 'di'!' (tu). I verbi dic, duc, fac, fer hanno l'imperativo senza la -e finale."},
+  {q:"Quale verbo ha come infinito <span class='lh'>ferre</span>?",a:["fare (1ª coniug.)","portare/sopportare (irr.)","temere (2ª coniug.)","finire (4ª coniug.)"],c:1,e:"<em>Ferre</em> è l'infinito del verbo irregolare 'fero' = portare/sopportare. Uno dei principali verbi irregolari."},
+  {q:"Quale dei seguenti NON è un modo verbale latino?",a:["Indicativo","Congiuntivo","Condizionale","Imperativo"],c:2,e:"Il <em>condizionale</em> non esiste in latino come modo a sé. Le sue funzioni sono svolte dal congiuntivo."}
+];
+
+/* ═══════════════ STATE & LOGIC ═══════════════ */
+let lives=2,score=0,cq=0,corr=0,locked=false;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function updateHUD(){
+  document.getElementById('qc').textContent=`${cq+1}/50`;
+  document.getElementById('sc').textContent=score;
+  document.getElementById('pf').style.width=`${(cq/50)*100}%`;
+  ['l1','l2'].forEach((id,i)=>{const el=document.getElementById(id);el.textContent=lives>i?'🛡️':'💀';el.className=lives>i?'li':'li dead'});
+}
+function loadScene(idx){
+  const c=document.getElementById('c-game');
+  painters[idx](c);
+  document.getElementById('st').textContent=scenes[idx].title;
+  document.getElementById('sd').textContent=scenes[idx].desc;
+}
+function loadQ(){
+  if(cq>=50){endGame(true);return}
+  loadScene(Math.floor(cq/5));
+  const q=questions[cq];
+  document.getElementById('qn').textContent=`Domanda ${cq+1} di 50`;
+  document.getElementById('qt').innerHTML=q.q;
+  updateHUD();
+  const g=document.getElementById('ag');g.innerHTML='';locked=false;
+  const ct=q.a[q.c];
+  [0,1,2,3].sort(()=>Math.random()-.5).forEach(i=>{
+    const b=document.createElement('button');b.className='ab';b.innerHTML=q.a[i];
+    b.onclick=()=>check(b,q.a[i]===ct,q.e,ct);g.appendChild(b);
+  });
+}
+function check(btn,ok,exp,ct){
+  if(locked)return;locked=true;
+  document.querySelectorAll('.ab').forEach(b=>{
+    if(b.innerHTML===ct)b.classList.add('ok');
+    else if(b===btn&&!ok)b.classList.add('ko');
+    b.style.pointerEvents='none';
+  });
+  if(ok){score+=10;corr++}else{lives--}
+  feedback(ok,exp);
+  if(!ok&&lives<=0){setTimeout(()=>{closeFB();endGame(false)},3200);document.getElementById('fbtn').style.display='none';return}
+  updateHUD();
+}
+function feedback(ok,exp){
+  const b=document.getElementById('fbb');b.className='fbb '+(ok?'ok':'ko');
+  document.getElementById('fbi').textContent=ok?'⚔️':'🩸';
+  document.getElementById('fbt').textContent=ok?'✓ RISPOSTA CORRETTA!':'✗ RISPOSTA ERRATA!';
+  const msgs_ok=["Hai superato l'ostacolo! Avanza soldato.","Excellente! La via è libera!","Il tuo Latino è forte come il tuo gladio!","Bene! Cesare sarebbe orgoglioso.","Avanti! La missione continua."];
+  const msgs_ko=[`Hai esitato — i Galli hanno colpito. Vite: ${lives}`,`Errore fatale! Una vita persa. Rimaste: ${lives}`,`Il traditore ti ha ingannato! Vite: ${lives}`];
+  document.getElementById('fbx').textContent=ok?msgs_ok[Math.floor(Math.random()*5)]:(lives>0?msgs_ko[Math.floor(Math.random()*3)]:'Sei caduto. La missione è fallita.');
+  document.getElementById('fbe').innerHTML='<strong>Spiegazione:</strong> '+exp;
+  document.getElementById('fbtn').style.display='';
+  document.getElementById('fbov').classList.add('show');
+}
+function closeFB(){document.getElementById('fbov').classList.remove('show')}
+function next(){closeFB();cq++;if(lives<=0){endGame(false);return}if(cq>=50){endGame(true);return}loadQ()}
+function endGame(win){
+  closeFB();
+  if(win){
+    document.getElementById('fs').textContent=score;
+    document.getElementById('fst').textContent=`Risposte corrette: ${corr}/50 | Vite rimaste: ${lives}`;
+    drawVictory(document.getElementById('c-win'));showScreen('victory-screen');
+  }else{
+    document.getElementById('ds').textContent=score;
+    document.getElementById('dst').textContent=`Arrivato alla domanda ${cq+1}/50 | Risposte corrette: ${corr}`;
+    drawDefeat(document.getElementById('c-lose'));showScreen('defeat-screen');
+  }
+}
+function startGame(){lives=2;score=0;cq=0;corr=0;locked=false;showScreen('game-screen');updateHUD();loadQ()}
+function restartGame(){showScreen('intro-screen')}
+
+// Draw intro on page load
+window.onload=()=>drawIntro(document.getElementById('c-intro'));
+</script>
+</body>
+</html>
